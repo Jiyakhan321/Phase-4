@@ -1,0 +1,22 @@
+Thank you for installing {{ .Chart.Name }}.
+
+Your release is named {{ .Release.Name }}.
+
+To learn more about the release, try:
+
+  $ helm status {{ .Release.Name }}
+  $ helm get all {{ .Release.Name }}
+
+Frontend Service: {{ include "todo-chatbot.fullname" . }}-frontend-service:{{ .Values.frontend.service.port }}
+Backend Service: {{ include "todo-chatbot.fullname" . }}-backend-service:{{ .Values.backend.service.port }}
+
+{{- if .Values.ingress.enabled }}
+Frontend can be accessed at: {{ range $host := .Values.ingress.hosts }}{{ range .paths }}http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}{{ .path }}{{ end }}{{ end }}
+{{- else }}
+Frontend can be accessed internally at: {{ include "todo-chatbot.fullname" . }}-frontend-service:{{ .Values.frontend.service.port }}
+Backend can be accessed internally at: {{ include "todo-chatbot.fullname" . }}-backend-service:{{ .Values.backend.service.port }}
+{{- end }}
+
+To access the services locally with minikube, you can use:
+  minikube service {{ include "todo-chatbot.fullname" . }}-frontend-service --url
+  minikube service {{ include "todo-chatbot.fullname" . }}-backend-service --url

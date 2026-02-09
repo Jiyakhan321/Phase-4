@@ -1,0 +1,88 @@
+# Local development values for todo-chatbot
+
+# Frontend configuration
+frontend:
+  # This will set the replicaset count for the frontend
+  replicaCount: 1
+  # Container image for the frontend
+  image:
+    repository: "todo-frontend"  # Replace with your actual frontend image
+    pullPolicy: IfNotPresent  # Use "IfNotPresent" to use local images
+    # Overrides the image tag whose default is the chart appVersion.
+    tag: "latest"
+  # Service configuration for the frontend
+  service:
+    type: ClusterIP
+    port: 3000
+  # Resources for the frontend
+  resources: {}
+  # Liveness and readiness probes for the frontend
+  livenessProbe:
+    httpGet:
+      path: /
+      port: http
+  readinessProbe:
+    httpGet:
+      path: /
+      port: http
+  # Environment variables for the frontend
+  env:
+    NEXT_PUBLIC_API_BASE_URL: "http://todo-chatbot-backend-service:8000"  # Points to the backend service
+
+# Backend configuration
+backend:
+  # This will set the replicaset count for the backend
+  replicaCount: 1
+  # Container image for the backend
+  image:
+    repository: "todo-backend"  # Replace with your actual backend image
+    pullPolicy: IfNotPresent  # Use "IfNotPresent" to use local images
+    # Overrides the image tag whose default is the chart appVersion.
+    tag: "latest"
+  # Service configuration for the backend
+  service:
+    type: ClusterIP
+    port: 8000
+  # Resources for the backend
+  resources: {}
+  # Liveness and readiness probes for the backend
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: http
+  # Environment variables for the backend
+  env:
+    DATABASE_URL: "postgresql://neondb_owner:npg_pjdrW23QDlOT@ep-sweet-cloud-ahlk9slf-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+    JWT_SECRET_KEY: "0zWqD8BI5GJ-LLGb5JTsyijrkGbRi3mwcMUGGGf1_s0"
+    JWT_ALGORITHM: "HS256"
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+    DEBUG: "true"
+    FRONTEND_URL: "https://phase-3-brown.vercel.app/"
+    BACKEND_URL: "https://jiyamughal-phase-3.hf.space"
+
+# PostgreSQL database configuration - Using external Neon database
+# Disabling local PostgreSQL since we're using external Neon database
+postgresql:
+  enabled: false
+
+# Ingress configuration for local development
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: todo.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Autoscaling disabled for local development
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 1
